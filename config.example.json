@@ -1,0 +1,20 @@
+{
+  "interval_minutes": 5,
+  "cinemas": [
+    {
+      "name": "寰映影城（大融城激光IMAX店）",
+      "url": "https://www.maoyan.com/cinema/25428?_v_=yes&merCode=1000152"
+    },
+    {
+      "name": "MOViE MOViE 影城（前滩太古里店）",
+      "url": "https://www.maoyan.com/cinema/37534?_v_=yes&cinemaId=37534&merCode=1000184&movieId="
+    }
+  ],
+  "movie_name": "奥德赛",
+  "hall_keyword": "IMAX",
+  "chrome_path": "",
+  "headless": true,
+  "state_file": "state.json",
+  "dingtalk_webhook": "",
+  "dingtalk_secret": ""
+}
