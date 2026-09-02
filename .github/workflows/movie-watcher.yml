@@ -2,6 +2,7 @@ name: Movie ticket watcher
 
 on:
   schedule:
+    # GitHub Actions 的定时触发最短为 5 分钟；每次任务内部连续检测 5 次。
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
@@ -39,14 +40,26 @@ jobs:
           restore-keys: |
             movie-ticket-state-
 
-      - name: Check for new purchasable IMAX screenings
+      - name: Check for new purchasable IMAX screenings (about once per minute)
         env:
           DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
           DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
-        run: python watcher.py --config config.example.json --once
+        run: |
+          failed=0
+          for i in 1 2 3 4 5; do
+            echo "开始第 ${i}/5 次检测。"
+            if ! python watcher.py --config config.example.json --once; then
+              failed=1
+              echo "::warning::第 ${i} 次检测失败，将继续下一次。"
+            fi
+            if [ "$i" -lt 5 ]; then
+              sleep 40
+            fi
+          done
+          exit "$failed"
 
       - name: Save screening state for the next run
-        if: success()
+        if: ${{ always() && hashFiles('state.json') != '' }}
         uses: actions/cache/save@v4
         with:
           path: state.json
